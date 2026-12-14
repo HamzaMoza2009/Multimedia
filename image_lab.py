@@ -14,6 +14,19 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "image_lab"
 
+PACKAGE_INFO = {
+    "opencv-python": {
+        "name": "opencv-python",
+        "import": "cv2",
+        "description": "Read, transform, and display images.",
+    },
+    "imutils": {
+        "name": "imutils",
+        "import": "imutils",
+        "description": "Convenience helpers for image transformations.",
+    },
+}
+
 EXAMPLES: dict[str, dict[str, Any]] = {
     "bgr": {
         "number": "01",
@@ -23,6 +36,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "This lesson displays the BGR.py source exactly as it is saved in your project.",
         "asset": "BGR/image.jpg",
         "source_file": "BGR/BGR.py",
+        "packages": ["opencv-python"],
         "operation": "channels",
     },
     "median": {
@@ -33,6 +47,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "The kernel size must be an odd number. A larger kernel removes more noise but can soften detail.",
         "asset": "Median/image.jpg",
         "source_file": "Median/Median.py",
+        "packages": ["opencv-python"],
         "operation": "median",
     },
     "rotate": {
@@ -43,6 +58,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "Rotation changes pixel positions. This example uses imutils.rotate with an angle in degrees.",
         "asset": "Rotate/image.jpg",
         "source_file": "Rotate/rotate_image.py",
+        "packages": ["opencv-python", "imutils"],
         "operation": "rotate",
     },
     "resize": {
@@ -53,6 +69,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "cv2.resize expects the target size as (width, height). Change these values to control the output dimensions.",
         "asset": "Resize/image.jpg",
         "source_file": "Resize/Resize.py",
+        "packages": ["opencv-python", "imutils"],
         "operation": "resize",
     },
     "translate": {
@@ -63,6 +80,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "Positive X moves right; negative X moves left. Positive Y moves down; negative Y moves up. Values are pixels.",
         "asset": "أي حاجه/image.jpg",
         "source_file": "أي حاجه/X_Y-axis.py",
+        "packages": ["opencv-python", "imutils"],
         "operation": "translate",
     },
     "brightness": {
@@ -73,6 +91,7 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "concept": "alpha controls contrast and beta controls brightness. Increase beta to brighten; lower it to darken.",
         "asset": "M/image.jpg",
         "source_file": "M/bright_image.py",
+        "packages": ["opencv-python"],
         "operation": "brightness",
     },
 }
@@ -139,7 +158,12 @@ class ImageLabHandler(BaseHTTPRequestHandler):
             self.send_json([
                 {
                     "id": example_id,
-                    **{key: value for key, value in example.items() if key != "source_file"},
+                    **{
+                        key: value
+                        for key, value in example.items()
+                        if key not in {"source_file", "packages"}
+                    },
+                    "packages": [PACKAGE_INFO[name] for name in example["packages"]],
                     "code": (ROOT / example["source_file"]).read_text(encoding="utf-8"),
                 }
                 for example_id, example in EXAMPLES.items()

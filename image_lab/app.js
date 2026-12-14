@@ -5,6 +5,11 @@ const outputPlaceholder = document.getElementById("output-placeholder");
 const runButton = document.getElementById("run-button");
 const copyButton = document.getElementById("copy-button");
 const runStatus = document.getElementById("run-status");
+const examplesView = document.getElementById("examples-view");
+const packagesView = document.getElementById("packages-view");
+const exampleNav = document.getElementById("example-nav");
+const examplesHeading = document.getElementById("examples-heading");
+const sectionButtons = [...document.querySelectorAll(".section-nav-button")];
 
 let examples = [];
 let activeExample = null;
@@ -12,6 +17,24 @@ let activeExample = null;
 function setStatus(message, state = "") {
     runStatus.textContent = message;
     runStatus.dataset.state = state;
+}
+
+async function writeClipboard(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return;
+    } catch {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("Clipboard access was blocked by the browser.");
+    }
 }
 
 function renderNavigation() {
@@ -32,6 +55,80 @@ function renderNavigation() {
         button.append(number, title);
         button.addEventListener("click", () => selectExample(example));
         nav.append(button);
+    });
+}
+
+function renderPackages() {
+    const packageList = document.getElementById("packages-list");
+    packageList.replaceChildren();
+    const uniquePackages = new Map();
+    examples.forEach((example) => {
+        example.packages.forEach((packageInfo) => uniquePackages.set(packageInfo.name, packageInfo));
+    });
+
+    const commandsFor = (packageInfo) => [
+        ["pip install", `pip install ${packageInfo.name}`],
+        ["Upgrade with -U", `pip install -U ${packageInfo.name}`],
+        ["Current Python", `python -m pip install ${packageInfo.name}`],
+        ["Update current Python", `python -m pip install --upgrade ${packageInfo.name}`],
+        ["Windows launcher", `py -m pip install ${packageInfo.name}`],
+        ["Project .venv (PowerShell)", `& '.\\.venv\\Scripts\\python.exe' -m pip install ${packageInfo.name}`],
+    ];
+
+    uniquePackages.forEach((packageInfo) => {
+        const card = document.createElement("article");
+        card.className = "package-card";
+        const summary = document.createElement("div");
+        summary.className = "package-summary";
+        const title = document.createElement("h2");
+        title.textContent = packageInfo.name;
+        const description = document.createElement("p");
+        description.textContent = packageInfo.description;
+        const importName = document.createElement("code");
+        importName.className = "package-import";
+        importName.textContent = `import ${packageInfo.import}`;
+        summary.append(title, description, importName);
+
+        const methods = document.createElement("div");
+        methods.className = "package-methods";
+        commandsFor(packageInfo).forEach(([label, command]) => {
+            const row = document.createElement("div");
+            row.className = "install-command";
+            const content = document.createElement("div");
+            content.className = "install-command-copy";
+            const method = document.createElement("span");
+            method.textContent = label;
+            const code = document.createElement("code");
+            code.textContent = command;
+            content.append(method, code);
+            const button = document.createElement("button");
+            button.className = "copy-install-button";
+            button.type = "button";
+            button.textContent = "Copy";
+            button.title = `Copy ${label} command for ${packageInfo.name}`;
+            button.addEventListener("click", () => copyCommand(command, button));
+            row.append(content, button);
+            methods.append(row);
+        });
+
+        card.append(summary, methods);
+        packageList.append(card);
+    });
+}
+
+function selectView(viewName) {
+    const showingPackages = viewName === "packages";
+    examplesView.hidden = showingPackages;
+    packagesView.hidden = !showingPackages;
+    exampleNav.hidden = showingPackages;
+    examplesHeading.hidden = showingPackages;
+    document.getElementById("breadcrumb-title").textContent = showingPackages
+        ? "PACKAGES"
+        : activeExample.title.toUpperCase();
+    sectionButtons.forEach((button) => {
+        const isActive = button.dataset.view === viewName;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-current", isActive ? "page" : "false");
     });
 }
 
@@ -80,7 +177,7 @@ async function runExample() {
 async function copyCode() {
     if (!activeExample) return;
     try {
-        await navigator.clipboard.writeText(activeExample.code);
+        await writeClipboard(activeExample.code);
         copyButton.textContent = "Copied";
         window.setTimeout(() => { copyButton.textContent = "Copy code"; }, 1400);
     } catch {
@@ -88,8 +185,21 @@ async function copyCode() {
     }
 }
 
+async function copyCommand(command, button) {
+    try {
+        await writeClipboard(command);
+        button.textContent = "Copied";
+        window.setTimeout(() => { button.textContent = "Copy"; }, 1400);
+    } catch {
+        setStatus("Clipboard access was blocked by the browser.", "error");
+    }
+}
+
 runButton.addEventListener("click", runExample);
 copyButton.addEventListener("click", copyCode);
+sectionButtons.forEach((button) => {
+    button.addEventListener("click", () => selectView(button.dataset.view));
+});
 
 async function initialize() {
     try {
@@ -97,7 +207,9 @@ async function initialize() {
         if (!response.ok) throw new Error("Could not load the examples.");
         examples = await response.json();
         if (examples.length === 0) throw new Error("No examples are available.");
+        renderPackages();
         selectExample(examples[0]);
+        selectView("examples");
     } catch (error) {
         document.getElementById("lesson-title").textContent = "Lab unavailable";
         setStatus(error.message, "error");
