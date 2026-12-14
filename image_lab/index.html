@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f4ef">
+    <title>Pixel Studies | OpenCV Learning Lab</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" href="/" aria-label="Pixel Studies home">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span><strong>PIXEL</strong><small>STUDIES / 01</small></span>
+            </a>
+            <div class="sidebar-heading">IMAGE LAB <span>06</span></div>
+            <nav id="example-nav" class="example-nav" aria-label="Image processing examples"></nav>
+            <div class="sidebar-foot">
+                <span class="online-dot"></span>
+                <span>LOCAL PYTHON RUNTIME</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="breadcrumbs"><span>LEARNING LAB</span><b>/</b><span id="breadcrumb-title">OPEN CV</span>
+                </div>
+                <div class="runtime-indicator"><span class="online-dot"></span> Python ready</div>
+            </header>
+
+            <section class="lesson-heading" aria-labelledby="lesson-title">
+                <div>
+                    <div class="eyebrow" id="lesson-category">IMAGE PROCESSING / BASICS</div>
+                    <h1 id="lesson-title">Loading examples...</h1>
+                    <p id="lesson-description" class="lesson-description"></p>
+                </div>
+                <div class="lesson-number"><span>EXAMPLE</span><strong id="lesson-number">01</strong></div>
+            </section>
+
+            <section class="workbench" aria-label="Run image example">
+                <div class="workbench-bar">
+                    <div class="workbench-label"><span class="bar-symbol" aria-hidden="true"></span> LIVE IMAGE
+                        WORKBENCH</div>
+                    <button id="run-button" class="run-button" type="button"><span class="play-symbol"
+                            aria-hidden="true"></span>Run example</button>
+                </div>
+                <div class="image-grid">
+                    <figure class="image-panel">
+                        <figcaption><span>01 / INPUT</span><span id="input-size">SOURCE IMAGE</span></figcaption>
+                        <div class="image-stage"><img id="source-image" alt="Original input image"></div>
+                    </figure>
+                    <figure class="image-panel result-panel">
+                        <figcaption><span>02 / OUTPUT</span><span id="output-size">RUN TO PROCESS</span></figcaption>
+                        <div class="image-stage output-stage">
+                            <img id="output-image" alt="Processed output image" hidden>
+                            <div id="output-placeholder" class="output-placeholder"><span class="placeholder-cross"
+                                    aria-hidden="true">+</span><span>Run the example to see the result</span></div>
+                        </div>
+                    </figure>
+                </div>
+                <div class="run-status" id="run-status" aria-live="polite">Select an example, then run it here.</div>
+            </section>
+
+            <section class="lesson-lower">
+                <div class="concept-block">
+                    <div class="eyebrow">THE IDEA</div>
+                    <h2>What to notice</h2>
+                    <p id="lesson-concept"></p>
+                </div>
+                <section class="code-block" aria-label="Python code example">
+                    <div class="code-toolbar">
+                        <div><span class="code-language">PY</span><span>Python example</span></div>
+                        <button id="copy-button" class="copy-button" type="button" title="Copy code">Copy code</button>
+                    </div>
+                    <pre><code id="example-code"></code></pre>
+                </section>
+            </section>
+
+            <footer class="page-footer"><span>OPENCV FIELD NOTES</span><span>Built for learning by doing.</span>
+            </footer>
+        </main>
+    </div>
+</body>
+
+</html>
