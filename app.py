@@ -2,7 +2,7 @@ import base64
 from pathlib import Path
 
 import cv2
-from flask import Flask, Response, jsonify, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 from image_lab import EXAMPLES, PACKAGE_INFO, ROOT, run_example, source_image
 
@@ -24,6 +24,11 @@ def styles():
 @app.get("/picker.css")
 def picker_styles():
     return send_from_directory(SITE, "picker.css")
+
+
+@app.get("/controls.css")
+def control_styles():
+    return send_from_directory(SITE, "controls.css")
 
 
 @app.get("/app.js")
@@ -62,8 +67,11 @@ def source(example_id):
 def run(example_id):
     if example_id not in EXAMPLES:
         return jsonify({"error": "Example not found"}), 404
+    params = request.get_json(silent=True)
+    if not isinstance(params, dict):
+        params = {}
     try:
-        result = run_example(example_id)
+        result = run_example(example_id, params)
         if isinstance(result, dict):
             return jsonify({"text": result})
         ok, encoded = cv2.imencode(".png", result)

@@ -1,0 +1,99 @@
+/* Pixel Studies: live run controls.
+   One optional control row inside the workbench, above the image grid.
+   Only examples that declare a "control" in image_lab.py show it
+   (03 . Rotate: angle slider). Everything else renders as before. */
+
+.run-control {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 17px;
+    border-bottom: 1px solid var(--line);
+    background: #fbfcfa;
+}
+
+.run-control[hidden] {
+    display: none;
+}
+
+.run-control-label {
+    color: #65736d;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.run-control-range {
+    flex: 1;
+    min-width: 0;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.run-control-range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+}
+
+.run-control-range::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line);
+}
+
+.run-control-range::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -6.5px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 3px rgba(29, 41, 39, .28);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.run-control-range::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 3px rgba(29, 41, 39, .28);
+}
+
+.run-control-range:focus-visible {
+    outline: 3px solid rgba(231, 109, 80, .6);
+    outline-offset: 3px;
+}
+
+.run-control-value {
+    min-width: 46px;
+    color: var(--deep);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+@media (max-width: 620px) {
+    .run-control {
+        gap: 12px;
+        padding: 10px 14px;
+    }
+
+    .run-control-range {
+        height: 24px;
+    }
+
+    .run-control-value {
+        min-width: 44px;
+        font-size: 16px;
+    }
+}
