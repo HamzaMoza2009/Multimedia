@@ -168,6 +168,20 @@ a:focus-visible {
     display: none;
 }
 
+.example-select {
+    display: none;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    background: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
 .nav-item {
     display: grid;
     grid-template-columns: 33px minmax(0, 1fr);
@@ -483,6 +497,67 @@ h1 {
     font-weight: 300;
 }
 
+.image-grid[hidden] {
+    display: none;
+}
+
+.text-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 14px;
+}
+
+.text-grid[hidden] {
+    display: none;
+}
+
+.text-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+.text-panel figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #65736d;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .9px;
+}
+
+.text-panel figcaption span:last-child {
+    overflow: hidden;
+    color: #96a19b;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.text-panel pre {
+    display: grid;
+    place-items: center;
+    min-height: 215px;
+    margin: 0;
+    padding: 16px;
+    overflow: auto;
+    border-radius: 3px;
+    color: #e7efeb;
+    background: var(--code);
+    font: 12px/1.8 Consolas, "Courier New", monospace;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.text-panel pre.is-placeholder {
+    color: #9daaa4;
+    font-family: var(--font-ui);
+    font-size: 11px;
+}
+
 .run-status {
     min-height: 30px;
     padding: 0 16px 11px;
@@ -496,6 +571,25 @@ h1 {
 
 .run-status[data-state="success"] {
     color: #36784f;
+}
+
+.run-note {
+    margin: 0;
+    padding: 0 16px 12px;
+    color: #5d6a63;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.run-note::before {
+    content: "RUN VALUES / ";
+    color: #87918c;
+    font-weight: 700;
+    letter-spacing: .06em;
+}
+
+.run-note[hidden] {
+    display: none;
 }
 
 .lesson-lower {
@@ -907,11 +1001,12 @@ h1 {
     }
 
     .example-nav {
-        display: flex;
-        overflow-x: auto;
-        gap: 5px;
-        padding-bottom: 2px;
-        scrollbar-width: thin;
+        display: none;
+    }
+
+    .example-select:not([hidden]) {
+        display: block;
+        margin-top: 8px;
     }
 
     .nav-item {
@@ -1073,6 +1168,12 @@ h1 {
         padding: 10px;
     }
 
+    .text-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+        padding: 10px;
+    }
+
 
     .lesson-lower {
         padding-top: 19px;
@@ -1093,4 +1194,4 @@ h1 {
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-}
+        }
