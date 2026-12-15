@@ -9,6 +9,14 @@ const examplesView = document.getElementById("examples-view");
 const packagesView = document.getElementById("packages-view");
 const exampleNav = document.getElementById("example-nav");
 const examplesHeading = document.getElementById("examples-heading");
+const imageGrid = document.querySelector(".image-grid");
+const textGrid = document.getElementById("text-grid");
+const textInput = document.getElementById("text-input");
+const textInputLabel = document.getElementById("text-input-label");
+const textOutput = document.getElementById("text-output");
+const workbenchLabel = document.getElementById("workbench-label");
+const runNote = document.getElementById("run-note");
+const exampleSelect = document.getElementById("example-select");
 const sectionButtons = [...document.querySelectorAll(".section-nav-button")];
 
 let examples = [];
@@ -51,7 +59,7 @@ function renderNavigation() {
         number.textContent = example.number;
         const title = document.createElement("span");
         title.className = "nav-title";
-        title.textContent = example.title;
+        title.textContent = example.short || example.title;
         button.append(number, title);
         button.addEventListener("click", () => selectExample(example));
         nav.append(button);
@@ -122,6 +130,7 @@ function selectView(viewName) {
     packagesView.hidden = !showingPackages;
     exampleNav.hidden = showingPackages;
     examplesHeading.hidden = showingPackages;
+    exampleSelect.hidden = showingPackages;
     document.getElementById("breadcrumb-title").textContent = showingPackages
         ? "PACKAGES"
         : activeExample.title.toUpperCase();
@@ -134,6 +143,7 @@ function selectView(viewName) {
 
 function selectExample(example) {
     activeExample = example;
+    const isText = example.kind === "text";
     document.getElementById("lesson-title").textContent = example.title;
     document.getElementById("lesson-description").textContent = example.description;
     document.getElementById("lesson-category").textContent = `IMAGE PROCESSING / ${example.category}`;
@@ -141,14 +151,27 @@ function selectExample(example) {
     document.getElementById("breadcrumb-title").textContent = example.title.toUpperCase();
     document.getElementById("lesson-concept").textContent = example.concept;
     document.getElementById("example-code").textContent = example.code;
-    sourceImage.src = `/api/source/${example.id}`;
-    sourceImage.alt = `Input image for ${example.title}`;
-    outputImage.removeAttribute("src");
-    outputImage.hidden = true;
-    outputPlaceholder.hidden = false;
-    document.getElementById("input-size").textContent = `${example.category} / INPUT`;
-    document.getElementById("output-size").textContent = "RUN TO PROCESS";
-    setStatus("Select Run example to process this image.");
+    imageGrid.hidden = isText;
+    textGrid.hidden = !isText;
+    workbenchLabel.lastChild.textContent = isText ? " LIVE TEXT WORKBENCH" : " LIVE IMAGE WORKBENCH";
+    if (isText) {
+        textInputLabel.textContent = example.operation === "rle_encode" ? "PLAIN TEXT" : "ENCODED TEXT";
+        textInput.textContent = example.sample;
+        textOutput.textContent = "Run the example to see the result";
+        textOutput.classList.add("is-placeholder");
+    } else {
+        sourceImage.src = `/api/source/${example.id}`;
+        sourceImage.alt = `Input image for ${example.title}`;
+        outputImage.removeAttribute("src");
+        outputImage.hidden = true;
+        outputPlaceholder.hidden = false;
+        document.getElementById("input-size").textContent = `${example.category} / INPUT`;
+        document.getElementById("output-size").textContent = "RUN TO PROCESS";
+    }
+    setStatus("Select Run example to process this example.");
+    runNote.textContent = example.run_note || "";
+    runNote.hidden = !example.run_note;
+    if (exampleSelect && exampleSelect.value !== example.id) exampleSelect.value = example.id;
     renderNavigation();
 }
 
@@ -161,6 +184,13 @@ async function runExample() {
         const response = await fetch(`/api/run/${activeExample.id}`, { method: "POST" });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "The example could not run.");
+        if (payload.text) {
+            textInput.textContent = payload.text.input;
+            textOutput.textContent = payload.text.output;
+            textOutput.classList.remove("is-placeholder");
+            setStatus("Run complete. Choose another example or copy its code.", "success");
+            return;
+        }
         outputImage.src = `data:image/png;base64,${payload.image}`;
         outputImage.hidden = false;
         outputPlaceholder.hidden = true;
@@ -207,7 +237,21 @@ async function initialize() {
         if (!response.ok) throw new Error("Could not load the examples.");
         examples = await response.json();
         if (examples.length === 0) throw new Error("No examples are available.");
+        const count = document.querySelector("#examples-heading span");
+        if (count) count.textContent = String(examples.length).padStart(2, "0");
         renderPackages();
+        exampleSelect.replaceChildren(
+            ...examples.map((example) => {
+                const option = document.createElement("option");
+                option.value = example.id;
+                option.textContent = `${example.number} · ${example.short || example.title}`;
+                return option;
+            })
+        );
+        exampleSelect.addEventListener("change", () => {
+            const chosen = examples.find((example) => example.id === exampleSelect.value);
+            if (chosen) selectExample(chosen);
+        });
         selectExample(examples[0]);
         selectView("examples");
     } catch (error) {
