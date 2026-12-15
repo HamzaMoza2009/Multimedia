@@ -182,6 +182,20 @@ a:focus-visible {
     font-weight: 700;
 }
 
+.example-select-label {
+    display: none;
+    margin: 10px 2px 0;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.example-select-label span {
+    color: var(--deep);
+}
+
 .nav-item {
     display: grid;
     grid-template-columns: 33px minmax(0, 1fr);
@@ -1004,6 +1018,10 @@ h1 {
         display: none;
     }
 
+    .example-select-label:not([hidden]) {
+        display: block;
+    }
+
     .example-select:not([hidden]) {
         display: block;
         margin-top: 8px;
@@ -1194,4 +1212,4 @@ h1 {
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-        }
+}
