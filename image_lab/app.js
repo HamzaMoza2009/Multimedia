@@ -233,6 +233,40 @@ sectionButtons.forEach((button) => {
     button.addEventListener("click", () => selectView(button.dataset.view));
 });
 
+const slideGroups = [
+    ["Basics", ["bgr"]],
+    ["Basic Drawing Algorithms", ["line", "circle", "scale_factor", "rotate_matrix", "clip_raw", "clip_window"]],
+    ["Image Enhancement", ["median", "rotate", "resize", "translate", "brightness", "to_gray", "hue", "saturation", "value"]],
+    ["Compression Algorithms", ["rle_encode", "rle_decode"]],
+];
+
+function buildSelectOptions(list) {
+    const optionFor = (example) => {
+        const option = document.createElement("option");
+        option.value = example.id;
+        option.textContent = `${example.number} · ${example.short || example.title}`;
+        return option;
+    };
+    const grouped = new Set();
+    const groups = slideGroups.map(([label, ids]) => {
+        const group = document.createElement("optgroup");
+        group.label = label;
+        list.filter((example) => ids.includes(example.id)).forEach((example) => {
+            grouped.add(example.id);
+            group.append(optionFor(example));
+        });
+        return group;
+    }).filter((group) => group.children.length > 0);
+    const rest = list.filter((example) => !grouped.has(example.id));
+    if (rest.length > 0) {
+        const group = document.createElement("optgroup");
+        group.label = "More examples";
+        rest.forEach((example) => group.append(optionFor(example)));
+        groups.push(group);
+    }
+    return groups;
+}
+
 async function initialize() {
     try {
         const response = await fetch("/api/examples");
@@ -244,14 +278,7 @@ async function initialize() {
         const selectCount = document.getElementById("example-select-count");
         if (selectCount) selectCount.textContent = `\u00b7 ${examples.length}`;
         renderPackages();
-        exampleSelect.replaceChildren(
-            ...examples.map((example) => {
-                const option = document.createElement("option");
-                option.value = example.id;
-                option.textContent = `${example.number} · ${example.short || example.title}`;
-                return option;
-            })
-        );
+        exampleSelect.replaceChildren(...buildSelectOptions(examples));
         exampleSelect.addEventListener("change", () => {
             const chosen = examples.find((example) => example.id === exampleSelect.value);
             if (chosen) selectExample(chosen);
