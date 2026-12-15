@@ -21,6 +21,11 @@ def styles():
     return send_from_directory(SITE, "styles.css")
 
 
+@app.get("/picker.css")
+def picker_styles():
+    return send_from_directory(SITE, "picker.css")
+
+
 @app.get("/app.js")
 def app_js():
     return send_from_directory(SITE, "app.js")

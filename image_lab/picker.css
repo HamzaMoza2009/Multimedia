@@ -1,0 +1,252 @@
+/* Pixel Studies: mobile experiment chooser (grouped bottom sheet).
+   Mobile only: the picker button above the lesson opens a sheet listing the
+   four slide groups, one group open at a time. Above 620px none of this
+   applies and the sidebar example list works exactly as before.
+   Loaded after styles.css so it can replace the mobile select. */
+
+.example-picker,
+.example-sheet-backdrop,
+.example-sheet {
+    display: none;
+}
+
+body.sheet-open {
+    overflow: hidden;
+}
+
+@media (max-width: 620px) {
+    /* the native select stays in the DOM as the value holder; the sheet replaces it on screen */
+    .example-select:not([hidden]) {
+        display: none;
+    }
+
+    .example-picker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-height: 38px;
+        margin-top: 8px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        color: var(--ink);
+        background: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .example-picker[hidden] {
+        display: none;
+    }
+
+    .example-picker-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .example-picker-chevron {
+        flex: 0 0 auto;
+        width: 7px;
+        height: 7px;
+        margin-right: 2px;
+        border-right: 1.5px solid var(--muted);
+        border-bottom: 1.5px solid var(--muted);
+        transform: translateY(-2px) rotate(45deg);
+    }
+
+    .example-sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(29, 41, 39, 0.34);
+        opacity: 0;
+        transition: opacity .24s ease;
+    }
+
+    .example-sheet-backdrop[hidden] {
+        display: none;
+    }
+
+    .example-sheet-backdrop.is-visible {
+        opacity: 1;
+    }
+
+    .example-sheet {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 61;
+        max-height: 82vh;
+        background: var(--surface);
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -12px 40px rgba(29, 41, 39, 0.22);
+        transform: translateY(100%);
+        transition: transform .28s cubic-bezier(.32, .72, .3, 1);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .example-sheet[hidden] {
+        display: none;
+    }
+
+    .example-sheet.is-open {
+        transform: translateY(0);
+    }
+
+    .example-sheet-handle {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 5px;
+        margin: 8px auto 0;
+        border-radius: 999px;
+        background: var(--line);
+    }
+
+    .example-sheet-header {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .example-sheet-title {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+    }
+
+    .example-sheet-title span {
+        color: var(--deep);
+    }
+
+    .example-sheet-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--muted);
+        background: var(--surface);
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .example-sheet-groups {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+    }
+
+    .example-group {
+        border-bottom: 1px solid var(--line);
+    }
+
+    .example-group-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-height: 54px;
+        padding: 0 16px;
+        border: 0;
+        color: var(--ink);
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .example-group-name {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+    }
+
+    .example-group-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 0 0 auto;
+    }
+
+    .example-group-count {
+        color: var(--muted);
+        font-family: var(--font-display);
+        font-size: 13px;
+    }
+
+    .example-group-chevron {
+        width: 7px;
+        height: 7px;
+        border-right: 1.5px solid var(--muted);
+        border-bottom: 1.5px solid var(--muted);
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform .2s ease;
+    }
+
+    .example-group.is-open {
+        box-shadow: inset 3px 0 var(--accent);
+    }
+
+    .example-group.is-open .example-group-header {
+        color: var(--deep);
+    }
+
+    .example-group.is-open .example-group-chevron {
+        transform: translateY(1px) rotate(225deg);
+    }
+
+    .example-group-list[hidden] {
+        display: none;
+    }
+
+    .example-row {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        border-top: 1px solid var(--line);
+        color: var(--ink);
+        background: #fbfcfa;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .example-row-number {
+        color: #97a09b;
+        font-family: var(--font-display);
+        font-size: 12px;
+    }
+
+    .example-row-name {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .example-row[aria-current="true"] .example-row-name {
+        color: var(--deep);
+    }
+}
