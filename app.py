@@ -2,10 +2,9 @@ import base64
 from pathlib import Path
 
 import cv2
-import numpy as np
 from flask import Flask, Response, jsonify, send_from_directory
 
-from image_lab import EXAMPLES, PACKAGE_INFO, ROOT, run_example
+from image_lab import EXAMPLES, PACKAGE_INFO, ROOT, run_example, source_image
 
 SITE = ROOT / "image_lab"
 
@@ -44,9 +43,9 @@ def examples():
 def source(example_id):
     if example_id not in EXAMPLES:
         return jsonify({"error": "Example not found"}), 404
-    path = ROOT / EXAMPLES[example_id]["asset"]
-    image = cv2.imdecode(np.frombuffer(path.read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
-    if image is None:
+    try:
+        image = source_image(example_id)
+    except (FileNotFoundError, KeyError):
         return jsonify({"error": "Could not decode the source image"}), 400
     ok, encoded = cv2.imencode(".png", image)
     if not ok:
@@ -60,6 +59,8 @@ def run(example_id):
         return jsonify({"error": "Example not found"}), 404
     try:
         result = run_example(example_id)
+        if isinstance(result, dict):
+            return jsonify({"text": result})
         ok, encoded = cv2.imencode(".png", result)
         if not ok:
             raise RuntimeError("Could not encode the processed image")
