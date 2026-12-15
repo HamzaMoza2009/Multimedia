@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#f2f4ef">
     <title>Pixel Studies | OpenCV Learning Lab</title>
     <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/picker.css">
     <script src="/app.js" defer></script>
 </head>
 
@@ -31,6 +32,11 @@
             <label class="example-select-label" id="example-select-label" for="example-select">Choose an experiment
                 <span id="example-select-count">· 18</span></label>
             <select id="example-select" class="example-select" aria-label="Choose an example"></select>
+            <button id="example-picker" class="example-picker" type="button" aria-haspopup="dialog"
+                aria-expanded="false" aria-controls="example-sheet">
+                <span class="example-picker-label" id="example-picker-label">Choose an experiment</span>
+                <span class="example-picker-chevron" aria-hidden="true"></span>
+            </button>
             <div class="sidebar-foot">
                 <span class="online-dot"></span>
                 <span>LOCAL PYTHON RUNTIME</span>
@@ -124,6 +130,19 @@
             <footer class="page-footer"><span>OPENCV FIELD NOTES</span><span>Built for learning by doing.</span>
             </footer>
         </main>
+    </div>
+
+    <div id="example-sheet-backdrop" class="example-sheet-backdrop" hidden></div>
+    <div id="example-sheet" class="example-sheet" role="dialog" aria-modal="true" aria-labelledby="example-sheet-title"
+        hidden>
+        <div class="example-sheet-handle" aria-hidden="true"></div>
+        <div class="example-sheet-header">
+            <span class="example-sheet-title" id="example-sheet-title">Choose an experiment <span
+                    id="example-sheet-count">· 18</span></span>
+            <button id="example-sheet-close" class="example-sheet-close" type="button"
+                aria-label="Close the experiment list">×</button>
+        </div>
+        <div id="example-sheet-groups" class="example-sheet-groups"></div>
     </div>
 </body>
 
