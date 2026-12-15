@@ -17,6 +17,7 @@ const textOutput = document.getElementById("text-output");
 const workbenchLabel = document.getElementById("workbench-label");
 const runNote = document.getElementById("run-note");
 const exampleSelect = document.getElementById("example-select");
+const exampleSelectLabel = document.getElementById("example-select-label");
 const sectionButtons = [...document.querySelectorAll(".section-nav-button")];
 
 let examples = [];
@@ -131,6 +132,7 @@ function selectView(viewName) {
     exampleNav.hidden = showingPackages;
     examplesHeading.hidden = showingPackages;
     exampleSelect.hidden = showingPackages;
+    exampleSelectLabel.hidden = showingPackages;
     document.getElementById("breadcrumb-title").textContent = showingPackages
         ? "PACKAGES"
         : activeExample.title.toUpperCase();
@@ -239,6 +241,8 @@ async function initialize() {
         if (examples.length === 0) throw new Error("No examples are available.");
         const count = document.querySelector("#examples-heading span");
         if (count) count.textContent = String(examples.length).padStart(2, "0");
+        const selectCount = document.getElementById("example-select-count");
+        if (selectCount) selectCount.textContent = `\u00b7 ${examples.length}`;
         renderPackages();
         exampleSelect.replaceChildren(
             ...examples.map((example) => {
