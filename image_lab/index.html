@@ -8,6 +8,7 @@
     <title>Pixel Studies | OpenCV Learning Lab</title>
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/picker.css">
+    <link rel="stylesheet" href="/controls.css">
     <script src="/app.js" defer></script>
 </head>
 
@@ -66,6 +67,12 @@
                             WORKBENCH</div>
                         <button id="run-button" class="run-button" type="button"><span class="play-symbol"
                                 aria-hidden="true"></span>Run example</button>
+                    </div>
+                    <div class="run-control" id="run-control" hidden>
+                        <span class="run-control-label" id="run-control-label">ANGLE</span>
+                        <input id="run-control-input" class="run-control-range" type="range" min="0" max="360"
+                            step="15" value="180" aria-label="Rotation angle in degrees">
+                        <output class="run-control-value" id="run-control-value" for="run-control-input">180°</output>
                     </div>
                     <div class="image-grid">
                         <figure class="image-panel">
