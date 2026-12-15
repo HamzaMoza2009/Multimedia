@@ -60,6 +60,16 @@ EXAMPLES: dict[str, dict[str, Any]] = {
         "source_file": "Rotate/rotate_image.py",
         "packages": ["opencv-python", "imutils"],
         "operation": "rotate",
+        "run_note": "The slider sets the angle for the live run. The example code keeps 180\u00b0.",
+        "control": {
+            "name": "angle",
+            "label": "ANGLE",
+            "min": 0,
+            "max": 360,
+            "step": 15,
+            "default": 180,
+            "unit": "\u00b0",
+        },
     },
     "resize": {
         "number": "04",
@@ -330,8 +340,9 @@ def draw_clipped_lines(image):
     return image
 
 
-def run_example(example_id: str):
+def run_example(example_id: str, params: dict[str, Any] | None = None):
     example = EXAMPLES[example_id]
+    params = params or {}
     operation = example["operation"]
     if example.get("kind") == "text":
         sample = example["sample"]
@@ -366,7 +377,9 @@ def run_example(example_id: str):
     if operation == "median":
         return cv2.medianBlur(image, ksize=7)
     if operation == "rotate":
-        return imutils.rotate(image, 180)
+        angle = float(params.get("angle", 180))
+        angle = max(0.0, min(360.0, angle))
+        return imutils.rotate(image, angle)
     if operation == "resize":
         return imutils.resize(image, 100, 200)
     if operation == "translate":
@@ -409,6 +422,7 @@ class ImageLabHandler(BaseHTTPRequestHandler):
             "/": (SITE / "index.html", "text/html; charset=utf-8"),
             "/styles.css": (SITE / "styles.css", "text/css; charset=utf-8"),
             "/app.js": (SITE / "app.js", "text/javascript; charset=utf-8"),
+            "/controls.css": (SITE / "controls.css", "text/css; charset=utf-8"),
         }
         if path in static_files:
             file_path, content_type = static_files[path]
@@ -457,7 +471,11 @@ class ImageLabHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Example not found"}, 404)
             return
         try:
-            result = run_example(example_id)
+            length = int(self.headers.get("Content-Length") or 0)
+            params = json.loads(self.rfile.read(length) or b"{}") if length else {}
+            if not isinstance(params, dict):
+                params = {}
+            result = run_example(example_id, params)
             if isinstance(result, dict):
                 self.send_json({"text": result})
                 return
