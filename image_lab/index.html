@@ -28,6 +28,7 @@
             </nav>
             <div class="sidebar-heading" id="examples-heading">EXAMPLES <span>06</span></div>
             <nav id="example-nav" class="example-nav" aria-label="Image processing examples"></nav>
+            <select id="example-select" class="example-select" aria-label="Choose an example"></select>
             <div class="sidebar-foot">
                 <span class="online-dot"></span>
                 <span>LOCAL PYTHON RUNTIME</span>
@@ -53,7 +54,7 @@
 
                 <section class="workbench" aria-label="Run image example">
                     <div class="workbench-bar">
-                        <div class="workbench-label"><span class="bar-symbol" aria-hidden="true"></span> LIVE IMAGE
+                        <div class="workbench-label" id="workbench-label"><span class="bar-symbol" aria-hidden="true"></span> LIVE IMAGE
                             WORKBENCH</div>
                         <button id="run-button" class="run-button" type="button"><span class="play-symbol"
                                 aria-hidden="true"></span>Run example</button>
@@ -73,8 +74,19 @@
                             </div>
                         </figure>
                     </div>
+                    <div class="text-grid" id="text-grid" hidden>
+                        <figure class="text-panel">
+                            <figcaption><span>01 / INPUT</span><span id="text-input-label">SOURCE TEXT</span></figcaption>
+                            <pre id="text-input"></pre>
+                        </figure>
+                        <figure class="text-panel">
+                            <figcaption><span>02 / OUTPUT</span><span>RUN TO COMPUTE</span></figcaption>
+                            <pre id="text-output" class="is-placeholder">Run the example to see the result</pre>
+                        </figure>
+                    </div>
                     <div class="run-status" id="run-status" aria-live="polite">Select an example, then run it here.
                     </div>
+                    <p class="run-note" id="run-note" hidden></p>
                 </section>
 
                 <section class="lesson-lower">
