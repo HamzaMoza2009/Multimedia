@@ -25,6 +25,10 @@ const exampleSheetBackdrop = document.getElementById("example-sheet-backdrop");
 const exampleSheetGroups = document.getElementById("example-sheet-groups");
 const exampleSheetClose = document.getElementById("example-sheet-close");
 const exampleSheetCount = document.getElementById("example-sheet-count");
+const runControl = document.getElementById("run-control");
+const runControlInput = document.getElementById("run-control-input");
+const runControlLabel = document.getElementById("run-control-label");
+const runControlValue = document.getElementById("run-control-value");
 const sectionButtons = [...document.querySelectorAll(".section-nav-button")];
 
 let examples = [];
@@ -152,6 +156,33 @@ function selectView(viewName) {
     });
 }
 
+function controlFor(example) {
+    return example && example.control ? example.control : null;
+}
+
+function showControlValue() {
+    const control = controlFor(activeExample);
+    if (!control || !runControlValue) return;
+    runControlValue.textContent = `${runControlInput.value}${control.unit || ""}`;
+}
+
+function setRunControl(example) {
+    if (!runControl || !runControlInput) return;
+    const control = controlFor(example);
+    if (!control) {
+        runControl.hidden = true;
+        return;
+    }
+    runControlInput.min = String(control.min);
+    runControlInput.max = String(control.max);
+    runControlInput.step = String(control.step);
+    runControlInput.value = String(control.default);
+    runControlLabel.textContent = control.label || control.name.toUpperCase();
+    runControlInput.setAttribute("aria-label", `${control.label || control.name} in degrees`);
+    showControlValue();
+    runControl.hidden = false;
+}
+
 function selectExample(example) {
     activeExample = example;
     const isText = example.kind === "text";
@@ -179,6 +210,7 @@ function selectExample(example) {
         document.getElementById("input-size").textContent = `${example.category} / INPUT`;
         document.getElementById("output-size").textContent = "RUN TO PROCESS";
     }
+    setRunControl(example);
     setStatus("Select Run example to process this example.");
     runNote.textContent = example.run_note || "";
     runNote.hidden = !example.run_note;
@@ -193,7 +225,13 @@ async function runExample() {
     runButton.textContent = "Running...";
     setStatus("Processing image with OpenCV...");
     try {
-        const response = await fetch(`/api/run/${activeExample.id}`, { method: "POST" });
+        const control = controlFor(activeExample);
+        const params = control ? { [control.name]: Number(runControlInput.value) } : {};
+        const response = await fetch(`/api/run/${activeExample.id}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(params),
+        });
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "The example could not run.");
         if (payload.text) {
@@ -235,6 +273,15 @@ async function copyCommand(command, button) {
     } catch {
         setStatus("Clipboard access was blocked by the browser.", "error");
     }
+}
+
+if (runControlInput) {
+    runControlInput.addEventListener("input", () => {
+        showControlValue();
+        if (activeExample && !outputImage.hidden) {
+            setStatus(`Angle ${runControlInput.value}\u00b0 ready. Select Run example to apply it.`);
+        }
+    });
 }
 
 runButton.addEventListener("click", runExample);
